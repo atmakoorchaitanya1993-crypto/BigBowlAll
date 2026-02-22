@@ -8,23 +8,68 @@ import {
   Image,
   ScrollView,
   Dimensions,
+  Alert,
 } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import { useRouter } from "expo-router";
+import { supabase } from "../lib/supabase";
 
 const { width } = Dimensions.get("window");
 
 export default function Signup() {
   const router = useRouter();
-
   const [phone, setPhone] = useState("");
   const [email, setEmail] = useState("");
+  const [loading, setLoading] = useState(false);
+
+  const handleSendOtp = async () => {
+    if (phone.length !== 10) {
+      Alert.alert("Enter valid mobile number");
+      return;
+    }
+
+    if (!email.includes("@")) {
+      Alert.alert("Enter valid email");
+      return;
+    }
+
+    setLoading(true);
+
+    // Check duplicate
+    const { data: existingUser } = await supabase
+      .from("users")
+      .select("*")
+      .eq("phone", phone)
+      .single();
+
+    if (existingUser) {
+      setLoading(false);
+      Alert.alert("Phone already registered");
+      return;
+    }
+
+    // Insert user
+    const { error } = await supabase
+      .from("users")
+      .insert([{ phone, email }]);
+
+    setLoading(false);
+
+    if (error) {
+      console.log("Insert Error:", error);
+      Alert.alert(error.message);
+      return;
+    }
+
+    router.push({
+      pathname: "/otp",
+      params: { phone, dummyOtp: "1234" },
+    });
+  };
 
   return (
     <ScrollView contentContainerStyle={{ flexGrow: 1 }}>
       <View style={styles.container}>
-
-        {/* TOP GRADIENT */}
         <LinearGradient
           colors={["#FFC107", "#FFD54F"]}
           style={styles.topSection}
@@ -35,36 +80,22 @@ export default function Signup() {
           </Text>
         </LinearGradient>
 
-        {/* CONTENT CARD */}
         <View style={styles.card}>
           <Text style={styles.title}>Sign Up</Text>
-          <Text style={styles.subtitle}>
-            Create your account to get started!
-          </Text>
 
-          {/* PHONE INPUT */}
           <View style={styles.inputBox}>
-            <Image
-              source={require("../assets/india.png")}
-              style={styles.flag}
-            />
             <Text style={styles.code}>+91</Text>
-
             <TextInput
               placeholder="Mobile number"
               keyboardType="numeric"
+              maxLength={10}
               style={styles.input}
               value={phone}
               onChangeText={setPhone}
             />
           </View>
 
-          {/* EMAIL INPUT */}
           <View style={styles.inputBox}>
-            <Image
-              source={require("../assets/mail.png")}
-              style={styles.mailIcon}
-            />
             <TextInput
               placeholder="Email address"
               keyboardType="email-address"
@@ -74,135 +105,45 @@ export default function Signup() {
             />
           </View>
 
-          {/* SEND OTP BUTTON */}
           <TouchableOpacity
             style={styles.button}
-            onPress={() =>
-              router.push({
-                pathname: "/otp",
-                params: { phone },
-              })
-            }
+            onPress={handleSendOtp}
+            disabled={loading}
           >
-            <Text style={styles.btnText}>Send OTP</Text>
-          </TouchableOpacity>
-
-          {/* LOGIN LINK */}
-          <TouchableOpacity onPress={() => router.push("/login")}>
-            <Text style={styles.loginText}>
-              Already have an account?{" "}
-              <Text style={{ color: "#FFC107", fontWeight: "bold" }}>
-                Login
-              </Text>
+            <Text style={styles.btnText}>
+              {loading ? "Processing..." : "Send OTP"}
             </Text>
           </TouchableOpacity>
         </View>
-
-        {/* BOTTOM IMAGE */}
-        <Image
-          source={require("../assets/bowl.png")}
-          style={styles.bowl}
-          resizeMode="contain"
-        />
       </View>
     </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: "#FFF8E1",
-  },
-
+  container: { flex: 1, backgroundColor: "#FFF8E1" },
   topSection: {
     height: 200,
     justifyContent: "center",
     alignItems: "center",
-    borderBottomLeftRadius: 40,
-    borderBottomRightRadius: 40,
   },
-
-  logo: {
-    fontSize: 38,
-    fontWeight: "bold",
-  },
-
-  card: {
-    padding: 25,
-    marginTop: -40,
-  },
-
-  title: {
-    fontSize: 28,
-    fontWeight: "bold",
-    textAlign: "center",
-    color: "#1A237E",
-    marginBottom: 10,
-  },
-
-  subtitle: {
-    textAlign: "center",
-    marginBottom: 25,
-    color: "#555",
-  },
-
+  logo: { fontSize: 38, fontWeight: "bold" },
+  card: { padding: 25 },
+  title: { fontSize: 28, fontWeight: "bold", marginBottom: 20 },
   inputBox: {
-    flexDirection: "row",
-    alignItems: "center",
     borderWidth: 1,
     borderColor: "#FFC107",
-    borderRadius: 15,
-    paddingHorizontal: 12,
-    marginBottom: 18,
-    height: 55,
+    borderRadius: 10,
+    marginBottom: 15,
+    padding: 10,
   },
-
-  flag: {
-    width: 30,
-    height: 20,
-    marginRight: 8,
-  },
-
-  mailIcon: {
-    width: 22,
-    height: 22,
-    marginRight: 10,
-  },
-
-  code: {
-    marginRight: 10,
-    fontSize: 16,
-  },
-
-  input: {
-    flex: 1,
-  },
-
+  input: { flex: 1 },
+  code: { marginBottom: 5 },
   button: {
     backgroundColor: "#FFC107",
     padding: 15,
-    borderRadius: 30,
+    borderRadius: 25,
     alignItems: "center",
-    marginTop: 10,
   },
-
-  btnText: {
-    fontWeight: "bold",
-    fontSize: 16,
-    color: "white",
-  },
-
-  loginText: {
-    textAlign: "center",
-    marginTop: 20,
-    fontSize: 15,
-    color: "#333",
-  },
-
-  bowl: {
-    width: width,
-    height: 220,
-    marginTop: 10,
-  },
+  btnText: { color: "white", fontWeight: "bold" },
 });

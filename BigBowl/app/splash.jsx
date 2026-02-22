@@ -11,7 +11,9 @@ export default function Splash() {
 
   useEffect(() => {
     async function start() {
+      console.log("Splash screen starting...");
       await SplashScreen.hideAsync();
+      console.log("Splash screen hidden");
 
       Animated.sequence([
         Animated.timing(bounceAnim, {
@@ -27,7 +29,9 @@ export default function Splash() {
           useNativeDriver: true,
         }),
       ]).start(() => {
+        console.log("Animation completed, navigating to login...");
         setTimeout(() => {
+          console.log("Navigating to /login");
           router.replace("/login");
         }, 800);
       });

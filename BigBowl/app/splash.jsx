@@ -1,68 +1,51 @@
-import React, { useEffect, useRef } from "react";
-import { View, Animated, StyleSheet, Easing } from "react-native";
 import { useRouter } from "expo-router";
-import * as SplashScreen from "expo-splash-screen";
-
-SplashScreen.preventAutoHideAsync();
+import { useEffect } from "react";
+import { Image, StyleSheet, View } from "react-native";
 
 export default function Splash() {
-  const router = useRouter();
-  const bounceAnim = useRef(new Animated.Value(0)).current;
 
-  useEffect(() => {
-    async function start() {
-      console.log("Splash screen starting...");
-      await SplashScreen.hideAsync();
-      console.log("Splash screen hidden");
+const router = useRouter();
 
-      Animated.sequence([
-        Animated.timing(bounceAnim, {
-          toValue: -40,
-          duration: 600,
-          easing: Easing.out(Easing.quad),
-          useNativeDriver: true,
-        }),
-        Animated.spring(bounceAnim, {
-          toValue: 0,
-          friction: 3,
-          tension: 80,
-          useNativeDriver: true,
-        }),
-      ]).start(() => {
-        console.log("Animation completed, navigating to login...");
-        setTimeout(() => {
-          console.log("Navigating to /login");
-          router.replace("/login");
-        }, 800);
-      });
-    }
+useEffect(() => {
 
-    start();
-  }, []);
+const timer = setTimeout(() => {
+router.replace("/login");
+}, 2500);
 
-  return (
-    <View style={styles.container}>
-      <Animated.Image
-        source={require("../assets/splash.png")}
-        style={[
-          styles.logo,
-          { transform: [{ translateY: bounceAnim }] },
-        ]}
-        resizeMode="contain"
-      />
-    </View>
-  );
+return () => clearTimeout(timer);
+
+}, []);
+
+return (
+
+<View style={styles.container}>
+
+<Image
+source={require("../assets/splash.png")}
+style={styles.image}
+/>
+
+</View>
+
+);
+
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: "#FF7A00",
-    justifyContent: "center",
-    alignItems: "center",
-  },
-  logo: {
-    width: 250,
-    height: 250,
-  },
+
+container:{
+flex:1,
+backgroundColor:"#fff"
+},
+
+image:{
+position:"absolute",
+top:0,
+left:0,
+right:0,
+bottom:0,
+width:"100%",
+height:"100%"
+}
+
 });

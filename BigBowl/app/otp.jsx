@@ -1,159 +1,243 @@
-import React, { useState, useRef, useEffect } from "react";
+import { LinearGradient } from "expo-linear-gradient";
+import { useLocalSearchParams, useRouter } from "expo-router";
+import { useRef, useState } from "react";
 import {
-  View,
-  Text,
+  Alert,
+  Image,
+  KeyboardAvoidingView,
+  Platform,
   StyleSheet,
+  Text,
   TextInput,
   TouchableOpacity,
-  Image,
-  Dimensions,
-  Alert,
+  View
 } from "react-native";
-import { LinearGradient } from "expo-linear-gradient";
-import { useRouter, useLocalSearchParams } from "expo-router";
+import { SafeAreaView } from "react-native-safe-area-context";
 import { USE_DUMMY_OTP } from "../config";
 
-const { width } = Dimensions.get("window");
-
 export default function OTP() {
-  const router = useRouter();
-  const { phone, dummyOtp } = useLocalSearchParams();
 
-  const [otp, setOtp] = useState(["", "", "", ""]);
-  const [timer, setTimer] = useState(30);
-  const inputs = useRef([]);
+const router = useRouter();
+const params = useLocalSearchParams();
+const { phone, dummyOtp } = params;
 
-  useEffect(() => {
-    if (timer > 0) {
-      const interval = setInterval(() => {
-        setTimer((prev) => prev - 1);
-      }, 1000);
-      return () => clearInterval(interval);
-    }
-  }, [timer]);
+const [otp,setOtp] = useState(["","","",""]);
+const inputRefs = useRef([]);
 
-  const handleChange = (text, index) => {
-    const newOtp = [...otp];
-    newOtp[index] = text;
-    setOtp(newOtp);
-    if (text && index < 3) inputs.current[index + 1].focus();
-  };
+const handleChange = (text,index)=>{
 
-  const verifyOTP = async () => {
-    const fullOtp = otp.join("");
+const newOtp = [...otp];
+newOtp[index] = text;
+setOtp(newOtp);
 
-    if (fullOtp.length !== 4) {
-      Alert.alert("Enter valid 4 digit OTP");
-      return;
-    }
+if(text && index < 3){
+inputRefs.current[index+1].focus();
+}
 
-    if (USE_DUMMY_OTP) {
-      if (fullOtp === dummyOtp) {
-        Alert.alert("Login Successful");
-        router.replace("/home");
-      } else {
-        Alert.alert("Invalid OTP");
-      }
-    } else {
-      // Supabase verify logic here later
-    }
-  };
+};
 
-  return (
-    <View style={styles.container}>
-      <LinearGradient
-        colors={["#FFC107", "#FFD54F"]}
-        style={styles.topSection}
-      >
-        <Text style={styles.logo}>
-          <Text style={{ color: "white" }}>big</Text>
-          <Text style={{ color: "#1A237E" }}>bowl</Text>
-        </Text>
-      </LinearGradient>
+const verifyOTP = ()=>{
 
-      <View style={styles.card}>
-        <Text style={styles.title}>OTP Verification</Text>
-        <Text style={styles.subtitle}>Enter code sent to</Text>
-        <Text style={styles.phone}>+91-{phone}</Text>
+const enteredOtp = otp.join("");
 
-        <View style={styles.otpContainer}>
-          {otp.map((digit, index) => (
-            <TextInput
-              key={index}
-              ref={(ref) => (inputs.current[index] = ref)}
-              style={styles.otpBox}
-              keyboardType="numeric"
-              maxLength={1}
-              value={digit}
-              onChangeText={(text) => handleChange(text, index)}
-            />
-          ))}
-        </View>
+if(enteredOtp.length !== 4){
+Alert.alert("Enter valid 4 digit OTP");
+return;
+}
 
-        <TouchableOpacity style={styles.button} onPress={verifyOTP}>
-          <Text style={styles.btnText}>Verify</Text>
-        </TouchableOpacity>
+if(USE_DUMMY_OTP && enteredOtp === dummyOtp){
 
-        <Text style={styles.resend}>
-          {timer > 0 ? `Resend in 00:${timer}` : "Resend OTP"}
-        </Text>
-      </View>
+Alert.alert("Login Successful");
 
-      <Image
-        source={require("../assets/restaurant.jpg")}
-        style={styles.bottomImage}
-        resizeMode="cover"
-        blurRadius={2}
-      />
-    </View>
-  );
+router.replace({
+pathname:"/home",
+params:{ phone }
+});
+
+}else{
+Alert.alert("Invalid OTP");
+}
+
+};
+
+return(
+
+<SafeAreaView style={styles.safe}>
+
+<KeyboardAvoidingView
+style={styles.safe}
+behavior={Platform.OS==="ios"?"padding":undefined}
+>
+
+<View style={styles.container}>
+
+{/* HEADER */}
+
+<LinearGradient
+colors={["#FFC107","#FFD54F"]}
+style={styles.header}
+>
+
+<Text style={styles.logo}>
+<Text style={{color:"#fff"}}>big</Text>
+<Text style={{color:"#1A237E"}}>bowl</Text>
+</Text>
+
+</LinearGradient>
+
+{/* CONTENT */}
+
+<View style={styles.card}>
+
+<Text style={styles.title}>OTP Verification</Text>
+
+<Text style={styles.subtitle}>OTP sent to</Text>
+
+<Text style={styles.phone}>+91-{phone}</Text>
+
+{/* OTP INPUTS */}
+
+<View style={styles.otpContainer}>
+
+{otp.map((digit,index)=>(
+<TextInput
+key={index}
+ref={(ref)=>inputRefs.current[index]=ref}
+style={styles.otpBox}
+keyboardType="numeric"
+maxLength={1}
+value={digit}
+onChangeText={(text)=>handleChange(text,index)}
+/>
+))}
+
+</View>
+
+<TouchableOpacity style={styles.button} onPress={verifyOTP}>
+<Text style={styles.btnText}>Verify</Text>
+</TouchableOpacity>
+
+<Text style={styles.dummy}>
+Dummy OTP: {dummyOtp}
+</Text>
+
+</View>
+
+{/* IMAGE */}
+
+<View style={styles.imageContainer}>
+
+<Image
+source={require("../assets/otpVector.jpg")}
+style={styles.bottomImage}
+/>
+
+</View>
+
+</View>
+
+</KeyboardAvoidingView>
+
+</SafeAreaView>
+
+);
+
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: "#FFF8E1" },
-  topSection: {
-    height: 180,
-    justifyContent: "center",
-    alignItems: "center",
-    borderBottomLeftRadius: 40,
-    borderBottomRightRadius: 40,
-  },
-  logo: { fontSize: 36, fontWeight: "bold" },
-  card: { padding: 25, marginTop: -30 },
-  title: {
-    fontSize: 24,
-    fontWeight: "bold",
-    textAlign: "center",
-    color: "#1A237E",
-  },
-  subtitle: { textAlign: "center", color: "#555" },
-  phone: { textAlign: "center", fontWeight: "bold", marginVertical: 10 },
-  otpContainer: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    marginVertical: 25,
-  },
-  otpBox: {
-    width: 60,
-    height: 60,
-    borderWidth: 1,
-    borderColor: "#FFC107",
-    borderRadius: 12,
-    textAlign: "center",
-    fontSize: 20,
-  },
-  button: {
-    backgroundColor: "#FFC107",
-    padding: 15,
-    borderRadius: 30,
-    alignItems: "center",
-  },
-  btnText: { color: "white", fontWeight: "bold", fontSize: 16 },
-  resend: { textAlign: "center", marginTop: 15 },
-  bottomImage: {
-    width: width,
-    height: 180,
-    position: "absolute",
-    bottom: 0,
-  },
+
+safe:{
+flex:1,
+backgroundColor:"#FFF8E1"
+},
+
+container:{
+flex:1
+},
+
+header:{
+paddingVertical:35,
+alignItems:"center",
+borderBottomLeftRadius:40,
+borderBottomRightRadius:40
+},
+
+logo:{
+fontSize:38,
+fontWeight:"bold"
+},
+
+card:{
+paddingHorizontal:25,
+marginTop:20
+},
+
+title:{
+fontSize:24,
+fontWeight:"bold",
+textAlign:"center",
+color:"#1A237E"
+},
+
+subtitle:{
+textAlign:"center",
+color:"#555",
+marginTop:5
+},
+
+phone:{
+textAlign:"center",
+fontWeight:"bold",
+marginVertical:10
+},
+
+otpContainer:{
+flexDirection:"row",
+justifyContent:"space-between",
+marginVertical:25
+},
+
+otpBox:{
+width:55,
+height:55,
+borderWidth:1,
+borderColor:"#FFC107",
+borderRadius:12,
+textAlign:"center",
+fontSize:22,
+backgroundColor:"#fff"
+},
+
+button:{
+backgroundColor:"#FFC107",
+padding:15,
+borderRadius:30,
+alignItems:"center"
+},
+
+btnText:{
+color:"white",
+fontWeight:"bold",
+fontSize:16
+},
+
+dummy:{
+textAlign:"center",
+marginTop:15
+},
+
+imageContainer:{
+flex:1,
+justifyContent:"flex-end",
+marginTop:20
+},
+
+bottomImage:{
+width:"100%",
+height:"100%",
+borderTopLeftRadius:30,
+borderTopRightRadius:30,
+resizeMode:"cover"
+}
+
 });

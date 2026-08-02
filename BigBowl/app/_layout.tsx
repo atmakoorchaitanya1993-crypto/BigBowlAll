@@ -1,25 +1,90 @@
-import { Stack } from 'expo-router';
-import { DarkTheme, DefaultTheme, ThemeProvider } from '@react-navigation/native';
-import { StatusBar } from 'expo-status-bar';
-import 'react-native-reanimated';
+import { Ionicons } from "@expo/vector-icons";
+import { Stack, usePathname, useRouter } from "expo-router";
+import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
 
-import { useColorScheme } from '@/hooks/use-color-scheme';
+function Footer() {
 
-export default function RootLayout() {
-  const colorScheme = useColorScheme();
+const router = useRouter();
 
-  return (
-    <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
-      <Stack>
-        <Stack.Screen name="index" options={{ headerShown: false }} />
-        <Stack.Screen name="login" options={{ headerShown: false }} />
-        <Stack.Screen name="otp" options={{ headerShown: false }} />
-        <Stack.Screen name="signup" options={{ headerShown: false }} />
-        <Stack.Screen name="home" options={{ headerShown: false }} />
-        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-        <Stack.Screen name="modal" options={{ presentation: 'modal', title: 'Modal' }} />
-      </Stack>
-      <StatusBar style="auto" />
-    </ThemeProvider>
-  );
+return (
+
+<View style={styles.footer}>
+
+<TouchableOpacity
+style={styles.item}
+onPress={()=>router.push("/home")}
+>
+<Ionicons name="home-outline" size={24} color="#F7B500"/>
+<Text style={styles.label}>Home</Text>
+</TouchableOpacity>
+
+<TouchableOpacity
+style={styles.item}
+onPress={()=>router.push("/cart")}
+>
+<Ionicons name="cart-outline" size={24} color="#F7B500"/>
+<Text style={styles.label}>Cart</Text>
+</TouchableOpacity>
+
+<TouchableOpacity
+style={styles.item}
+onPress={()=>router.push("/contact")}
+>
+<Ionicons name="call-outline" size={24} color="#F7B500"/>
+<Text style={styles.label}>Contact</Text>
+</TouchableOpacity>
+
+</View>
+
+);
 }
+
+export default function RootLayout(){
+
+const pathname = usePathname();
+
+/* SCREENS WITHOUT FOOTER */
+
+const hideFooter =
+pathname === "/splash" ||
+pathname === "/login" ||
+pathname === "/signup" ||
+pathname === "/otp";
+
+return(
+
+<View style={{flex:1}}>
+
+<View style={{flex:1}}>
+<Stack screenOptions={{headerShown:false}} />
+</View>
+
+{!hideFooter && <Footer/>}
+
+</View>
+
+);
+
+}
+
+const styles = StyleSheet.create({
+
+footer:{
+flexDirection:"row",
+justifyContent:"space-around",
+alignItems:"center",
+backgroundColor:"#fff",
+paddingVertical:12,
+borderTopWidth:1,
+borderColor:"#ddd"
+},
+
+item:{
+alignItems:"center"
+},
+
+label:{
+fontSize:12
+}
+
+});

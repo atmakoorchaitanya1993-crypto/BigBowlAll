@@ -4,25 +4,91 @@
     "slug": "bigbowl",
     "version": "1.0.0",
     "orientation": "portrait",
+
     "icon": "./assets/images/icon.png",
+
     "userInterfaceStyle": "automatic",
+
     "assetBundlePatterns": [
       "**/*"
     ],
+
     "plugins": [
-      "expo-router"
+
+      "expo-router",
+
+      "@react-native-community/datetimepicker",
+
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission":
+          "Allow app to access your location."
+        }
+      ],
+
+      [
+        "expo-media-library",
+        {
+          "photosPermission":
+          "Allow Big Bowl to save invoices.",
+
+          "savePhotosPermission":
+          "Allow Big Bowl to download invoices.",
+
+          "isAccessMediaLocationEnabled": true
+        }
+      ]
+
     ],
+
     "ios": {
       "supportsTablet": true
     },
+
     "android": {
+
+      "package":
+      "com.chaitanyaathmakoor.bigbowl",
+
       "adaptiveIcon": {
-        "foregroundImage": "./assets/images/android-icon-foreground.png",
-        "backgroundColor": "#FF7A00"
-      }
+        "foregroundImage":
+        "./assets/images/android-icon-foreground.png",
+
+        "backgroundColor":
+        "#FF7A00"
+      },
+
+      "permissions": [
+
+        "READ_MEDIA_IMAGES",
+
+        "READ_MEDIA_VIDEO",
+
+        "READ_MEDIA_AUDIO",
+
+        "WRITE_EXTERNAL_STORAGE",
+
+        "READ_EXTERNAL_STORAGE"
+
+      ]
     },
+
     "web": {
-      "favicon": "./assets/images/favicon.png"
+      "favicon":
+      "./assets/images/favicon.png"
+    },
+
+    "extra": {
+
+      "router": {},
+
+      "eas": {
+        "projectId":
+        "83a7f454-1cce-4b59-8ad5-57b5da3bfa73"
+      }
+
     }
+
   }
 }

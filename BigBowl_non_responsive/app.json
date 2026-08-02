@@ -1,0 +1,46 @@
+{
+  "expo": {
+    "name": "BigBowl",
+    "slug": "bigbowl",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/images/icon.png",
+    "userInterfaceStyle": "automatic",
+    "assetBundlePatterns": [
+      "**/*"
+    ],
+    "plugins": [
+      "expo-router",
+      "@react-native-community/datetimepicker"
+    ],
+    "ios": {
+      "supportsTablet": true
+    },
+    "android": {
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/images/android-icon-foreground.png",
+        "backgroundColor": "#FF7A00"
+      },
+      "package": "com.chaitanyaathmakoor.bigbowl"
+    },
+    "web": {
+      "favicon": "./assets/images/favicon.png"
+    },
+    "expo": {
+      "plugins": [
+        [
+          "expo-location",
+          {
+            "locationWhenInUsePermission": "Allow app to access your location."
+          }
+        ]
+      ]
+    },
+    "extra": {
+      "router": {},
+      "eas": {
+        "projectId": "83a7f454-1cce-4b59-8ad5-57b5da3bfa73"
+      }
+    }
+  }
+}

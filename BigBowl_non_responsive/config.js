@@ -1,1 +1,0 @@
-export const USE_DUMMY_OTP = true;
